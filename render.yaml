@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: docqa
+    runtime: python
+    plan: free
+    buildCommand: "echo no dependencies to install"
+    startCommand: python -m docqa.web
+    healthCheckPath: /healthz
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.11.9"
