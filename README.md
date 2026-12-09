@@ -2,7 +2,7 @@
 
 **Live demo: https://docqa-14uc.onrender.com** (free tier: the first load after idle can take ~1 minute)
 
-**Case study: https://mkkdmkmk.github.io/docqa-rag-evals/**
+**Case study: https://nazeli01doom.github.io/docqa-rag-evals/**
 
 A small, dependency-free Retrieval-Augmented Generation (RAG) pipeline in Python that answers questions
 about a document collection **with source citations**, abstains when the answer is not in the documents,

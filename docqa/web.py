@@ -35,7 +35,7 @@ button:disabled{opacity:.6;cursor:wait}input:focus-visible,button:focus-visible{
 <form id="f"><input id="q" maxlength="500" placeholder="e.g. What is the Model Context Protocol?" aria-label="Question" autofocus required>
 <button id="b">Ask</button></form>
 <div class="chips" id="chips"></div><div id="out" aria-live="polite"></div>
-<p class="hint">Retrieval: BM25 &middot; <a href="https://github.com/mkkdmkmk/docqa-rag-evals" style="color:inherit">source &amp; evals on GitHub</a></p>
+<p class="hint">Retrieval: BM25 &middot; <a href="https://github.com/nazeli01doom/docqa-rag-evals" style="color:inherit">source &amp; evals on GitHub</a></p>
 </main><script>
 const $=id=>document.getElementById(id),out=$("out");
 ["What does RAG mean?","What guardrails do agents need?","What happened with the Air Canada chatbot?","What is the capital of France?"].forEach(t=>{
