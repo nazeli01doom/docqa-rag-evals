@@ -27,7 +27,14 @@ python -m docqa.cli "What is the Model Context Protocol?"
 python -m evals.run_evals            # offline, deterministic
 ANTHROPIC_API_KEY=... python -m evals.run_evals --llm   # evaluate the Claude generator
 pytest
+python -m docqa.web        # web UI at http://127.0.0.1:8000
 ```
+
+## Web demo
+
+`docqa/web.py` serves a single-page UI and a JSON API (`GET /api/ask?q=...`) using only the standard library.
+Deploy anywhere that runs a `Dockerfile` or `Procfile` (Render, Railway, Fly.io); it binds to `$PORT`.
+Set `ANTHROPIC_API_KEY` as an environment variable on the host to use Claude for answers. Questions are capped at 500 characters and are not logged.
 
 ## Evals (15 cases, offline generator)
 
@@ -51,7 +58,8 @@ as a new case.
 
 - [ ] Embedding retrieval + reranking, compare hit@k against BM25
 - [ ] LLM-as-judge for faithfulness (answer supported by retrieved text)
-- [ ] Web demo deployed to a public URL
+- [x] Web UI + JSON API (deployment files included)
+- [ ] Public URL
 - [ ] MCP server exposing `ask` as a tool
 
 The sample corpus in `data/docs/` is original short notes about RAG, agents/MCP and evals.
