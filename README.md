@@ -1,5 +1,7 @@
 # docqa — RAG question answering with built-in evals
 
+**Live demo: https://docqa-14uc.onrender.com** (free tier: the first load after idle can take ~1 minute)
+
 A small, dependency-free Retrieval-Augmented Generation (RAG) pipeline in Python that answers questions
 about a document collection **with source citations**, abstains when the answer is not in the documents,
 and ships with an **evaluation suite** that runs in CI.
@@ -59,7 +61,7 @@ as a new case.
 - [ ] Embedding retrieval + reranking, compare hit@k against BM25
 - [ ] LLM-as-judge for faithfulness (answer supported by retrieved text)
 - [x] Web UI + JSON API (deployment files included)
-- [ ] Public URL
+- [x] Public URL (Render)
 - [ ] MCP server exposing `ask` as a tool
 
 The sample corpus in `data/docs/` is original short notes about RAG, agents/MCP and evals.
