@@ -1,0 +1,17 @@
+[
+  {"q": "What does RAG mean?", "source": "01_rag_basics.md", "must_contain": ["retriev"]},
+  {"q": "What are the stages of a typical RAG pipeline?", "source": "01_rag_basics.md", "must_contain": ["chunk"]},
+  {"q": "What chunk size is a good starting point?", "source": "01_rag_basics.md", "must_contain": ["150"]},
+  {"q": "What is an agent?", "source": "02_agents_mcp.md", "must_contain": ["tool"]},
+  {"q": "What is the Model Context Protocol?", "source": "02_agents_mcp.md", "must_contain": ["standard"]},
+  {"q": "What guardrails do agents need?", "source": "02_agents_mcp.md", "must_contain": ["timeout"]},
+  {"q": "Why do we need evals for LLM applications?", "source": "03_evals.md", "must_contain": ["guess"]},
+  {"q": "What metric measures retrieval quality?", "source": "03_evals.md", "must_contain": ["hit rate"]},
+  {"q": "What happened with the Air Canada chatbot?", "source": "03_evals.md", "must_contain": ["refund"]},
+  {"q": "What should a RAG prompt tell the model to do?", "source": "04_prompting_and_context.md", "must_contain": ["only"]},
+  {"q": "What does prompt caching do?", "source": "04_prompting_and_context.md", "must_contain": ["reuse"]},
+  {"q": "Where should API keys be stored?", "source": "05_shipping.md", "must_contain": ["environment"]},
+  {"q": "What should be added to the eval set after a production failure?", "source": "05_shipping.md", "must_contain": ["failure"]},
+  {"q": "What is the capital of France?", "source": null, "must_contain": []},
+  {"q": "Who won the 2018 football world cup?", "source": null, "must_contain": []}
+]

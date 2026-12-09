@@ -1,0 +1,3 @@
+# core pipeline has no runtime dependencies (BM25 is implemented from scratch)
+anthropic>=0.40   # optional: only for the Claude generator (--llm)
+pytest>=8
