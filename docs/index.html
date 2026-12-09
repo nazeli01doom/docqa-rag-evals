@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>docqa - RAG question answering with evals | Nazeli Ghazaryan</title>
+<meta name="description" content="Case study: a deployed RAG app that answers from documents with citations, refuses out-of-scope questions, and is tested by an eval suite in CI.">
+<style>
+:root{color-scheme:light dark;--bg:#fafaf9;--fg:#1c1917;--mut:#57534e;--card:#fff;--bd:#e7e5e4;--ac:#4338ca}
+@media(prefers-color-scheme:dark){:root{--bg:#0c0a09;--fg:#fafaf9;--mut:#a8a29e;--card:#1c1917;--bd:#292524;--ac:#a5b4fc}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.65 system-ui,-apple-system,sans-serif}
+main{max-width:760px;margin:0 auto;padding:48px 20px 80px}h1{font-size:32px;line-height:1.2;margin:0 0 8px}
+h2{font-size:22px;margin:44px 0 10px}p{margin:0 0 14px}.lead{font-size:19px;color:var(--mut)}
+a{color:var(--ac)}.btns{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0 8px}
+.btn{display:inline-block;padding:11px 18px;border-radius:10px;border:1px solid var(--ac);text-decoration:none;font-weight:600}
+.btn.p{background:var(--ac);color:var(--bg)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:18px 0}
+.stat{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px}
+.stat b{display:block;font-size:26px}.stat span{color:var(--mut);font-size:14px}
+pre{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:14px;overflow:auto;font-size:14px}
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--bd);vertical-align:top}
+th{color:var(--mut);font-weight:600}li{margin-bottom:6px}.note{border-left:3px solid var(--ac);padding:2px 0 2px 14px;color:var(--mut)}
+</style></head><body><main>
+<p style="color:var(--mut);margin:0 0 6px">Case study &middot; Nazeli Ghazaryan</p>
+<h1>docqa: a RAG app that answers from documents, cites sources, and says "I don't know"</h1>
+<p class="lead">A deployed Python application with a web UI, a JSON API and an automated evaluation suite that runs on every commit.</p>
+<div class="btns">
+<a class="btn p" href="https://docqa-14uc.onrender.com">Try the live demo</a>
+<a class="btn" href="https://github.com/mkkdmkmk/docqa-rag-evals">Source code</a></div>
+<p style="color:var(--mut);font-size:14px">The demo runs on a free tier: the first load after idle can take about a minute.</p>
+
+<h2>The problem</h2>
+<p>Language models answer confidently even when they are wrong. In 2024 an Air Canada chatbot promised a customer a refund under a policy that did not exist, and a tribunal held the airline responsible. The goal: an assistant that answers <em>only</em> from a trusted set of documents, shows where each answer comes from, refuses when the documents do not contain the answer, and can prove its quality with tests.</p>
+
+<h2>What I built</h2>
+<pre>documents (.md) &rarr; chunking &rarr; BM25 index &rarr; top-k retrieval &rarr; generation (Claude / offline fallback) &rarr; answer + [citations]</pre>
+<table><tr><th>Stage</th><th>What it does</th></tr>
+<tr><td>Chunking</td><td>Packs paragraphs into passages of up to 120 words, with overlap windows for long paragraphs; strips markdown headings.</td></tr>
+<tr><td>Retrieval</td><td>Okapi BM25 keyword ranking implemented from scratch, so no vector database or model download is needed.</td></tr>
+<tr><td>Generation</td><td>Claude with a strict prompt: answer only from the numbered context, cite each claim, otherwise say you do not know. An offline extractive fallback keeps tests deterministic.</td></tr>
+<tr><td>Interface</td><td>Single-page web UI and <code>GET /api/ask?q=...</code>, standard library only. Input capped at 500 characters; questions are not logged.</td></tr>
+<tr><td>Quality</td><td>15-case eval suite and unit tests in GitHub Actions CI.</td></tr></table>
+
+<h2>How I measured quality</h2>
+<p>Retrieval and answer quality are measured separately, so a regression can be traced to the right stage.</p>
+<div class="grid">
+<div class="stat"><b>1.00</b><span>hit@3: correct source in the top 3</span></div>
+<div class="stat"><b>1.00</b><span>facts: required facts present in the answer</span></div>
+<div class="stat"><b>1.00</b><span>abstain: out-of-scope questions refused</span></div>
+<div class="stat"><b>8</b><span>unit tests passing in CI</span></div></div>
+<p class="note">The first eval run scored <strong>0.80</strong>. Retrieval was perfect, but the answer step picked the wrong sentence in 3 of 15 cases. The evals pointed to two causes: a markdown heading was merged into chunk text, and only one sentence was returned. I fixed both in the pipeline (not in the tests) and the score rose to 1.00. The eval set is small and hand-written, so it works as a regression guard, not a benchmark.</p>
+
+<h2>Decisions and trade-offs</h2>
+<ul>
+<li><strong>BM25 over embeddings.</strong> On a small technical corpus, exact keyword matching is strong, needs no extra infrastructure and is fully deterministic for CI. The planned upgrade is hybrid search (BM25 + embeddings) with reranking, compared by hit@k.</li>
+<li><strong>Abstention is a tested feature.</strong> Refusing to guess is verified by eval cases, not assumed.</li>
+<li><strong>Secrets stay out of the repo.</strong> The API key is read from an environment variable on the host.</li>
+<li><strong>Dependency-free core.</strong> The pipeline runs with only the Python standard library; the Anthropic SDK is imported lazily when a key is set.</li>
+</ul>
+
+<h2>Limits and next steps</h2>
+<ul>
+<li>The sample corpus is short original notes about RAG, agents and evals, not production data.</li>
+<li>Offline answers are extractive and can include a loosely related sentence; the Claude generator writes cleaner answers.</li>
+<li>Next: embedding retrieval + reranking, LLM-as-judge for faithfulness, and an MCP server that exposes the assistant as a tool for agents.</li></ul>
+
+<h2>Stack</h2>
+<p>Python &middot; BM25 &middot; Claude API &middot; pytest &middot; GitHub Actions &middot; Docker / Render</p>
+
+<h2>About</h2>
+<p>I am a software engineer by training (BSc, frontend developer 2019&ndash;2022) with 3+ years of product work on AI-powered products, now moving into AI engineering. This project was built with Claude Code as a pair programmer; the design decisions, evals and review are mine. Contact: nazelie.ghazaryan@gmail.com &middot; <a href="https://github.com/mkkdmkmk">GitHub</a></p>
+</main></body></html>
